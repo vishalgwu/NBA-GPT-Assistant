@@ -1,177 +1,38 @@
-# 🏀 NBA GPT Assistant – 
-AWS Serverless Chatbot (OpenAI + API Gateway + Lambda + Streamlit)
+# NBA GPT Assistant
 
-This project builds a **real NBA Q&A chatbot** using a fully serverless AWS backend and a Streamlit front-end.
-You can ask natural questions about NBA players, teams, seasons, and history — and the assistant responds conversationally using OpenAI GPT.
+A serverless question-and-answer chatbot about NBA players, teams and history. Team project.
 
-This README documents ONLY the **AWS NBA Project**.
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![AWS Lambda](https://img.shields.io/badge/AWS%20Lambda-FF9900?style=flat-square&logo=awslambda&logoColor=white) ![Amazon S3](https://img.shields.io/badge/Amazon%20S3-569A31?style=flat-square&logo=amazons3&logoColor=white) ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white) ![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=flat-square)
 
-------------------------------------------------------------
-## 🔧 Architecture Overview (AWS + OpenAI + Streamlit)
-------------------------------------------------------------
+## Architecture
 
-User → Streamlit Web App (src/app/app.py)
-      → POST /ask
-      → API Gateway (HTTP API)
-      → Lambda (nba_gpt_lambda)
-      → OpenAI GPT (gpt-4o-mini)
-      ← Response JSON
-      ← Streamlit renders chat
-
-Services Used:
-- AWS Lambda → Chatbot backend
-- AWS API Gateway (HTTP API) → /ask endpoint
-- AWS CloudShell → Testing + debugging
-- Amazon S3 → Curated NBA datasets
-- OpenAI API → GPT inference
-- Streamlit → Chat UI
-- AWS- S3 - Save raw and clean data
-- IAM-  for role in AWS
-- Amazon Bedrock - access clud LLM and Embedding
-- Athena - to check RDBM relations in dara
-- CloudShell - to find out the error in the pyhton code and check API access port
-- 
-
-------------------------------------------------------------
-## 📁 Final Project Structure (NBA Project Only)
-------------------------------------------------------------
 ```
-NBA_project/
-├─ data/
-│  └─ curated/
-│     ├─ players_cleaned
-│     └─ teams_cleaned
-│        └─ date=2025-11-10
-├─ src/
-│  ├─ app/
-│  │  └─ app.py                
-│  │
-│  ├─ lambda/
-│  │  └─ nba_gpt_lambda/
-│  │     └─ lambda_function.py 
-│  │
-│  ├─ etl/                    
-│  ├─ features/                
-│  ├─ models/                  
-│  └─ dashboard/                
-│
-├─ .env                        
-└─ README.md
+Streamlit app -> API Gateway (POST /ask) -> Lambda -> OpenAI (gpt-4o-mini)
+                                                  
+Data pipeline: ingest -> S3 (raw) -> curate -> S3 (Parquet) -> Athena
 ```
-------------------------------------------------------------
-## 🧠 AWS Lambda – nba_gpt_lambda
-------------------------------------------------------------
 
-Handler:
-lambda_function.lambda_handler
+## Layout
 
-Lambda Responsibilities:
-- Parse incoming question from:
-    event["body"] (API Gateway)
-    OR direct test {"question": "..."}
-- Send request to OpenAI Chat Completions (gpt-4o-mini)
-- Return JSON response:
+| Path | What it is |
+|---|---|
+| `src/etl/` | Data ingestion and conversion |
+| `src/features/` | Curated player and team tables |
+| `src/dashboard/` | Athena queries and dashboard |
+| `src/app/app.py` | Chat interface |
 
-{
-  "statusCode": 200,
-  "body": "{\"question\": \"...\", \"answer\": \"...\"}"
-}
+![Athena analytics](scrren_shot_pics/NBA_Analytics_from_aws_abthena.png)
 
-Environment Variables Required:
-OPENAI_API_KEY=<your-key>
+## Run locally
 
-------------------------------------------------------------
-## 🌐 AWS API Gateway – /ask Endpoint
-------------------------------------------------------------
+```bash
+pip install streamlit requests pandas boto3 python-dotenv
+cp .env.example .env     # fill in your AWS settings
+streamlit run src/app/app.py
+```
 
-Type: HTTP API  
-Method: POST  
-Route: /ask  
-Stage: prod  
-Integration: Lambda Proxy → nba_gpt_lambda  
+Point `API_URL` in `src/app/app.py` at your own API Gateway endpoint.
 
-Example Endpoint:
-https://<your-api-id>.execute-api.us-east-1.amazonaws.com/prod/ask
+---
 
-Test using CloudShell:
-
-curl -X POST \
-  -H "Content-Type: application/json" \
-  -d '{"question": "Tell me about Stephen Curry"}' \
-  "https://<your-api-id>.execute-api.us-east-1.amazonaws.com/prod/ask"
-
-Expected response:
-{"question":"...","answer":"..."}
-
-------------------------------------------------------------
-## 🎨 Streamlit App – src/app/app.py
-------------------------------------------------------------
-
-Features:
-- Dark UI
-- Title: "NBA GPT Assistant"
-- Chat bubbles for Q&A
-- Input text box
-- Sends POST to API Gateway
-- Session-state chat history
-
-.env file:
-
-API_URL=https://<your-api-id>.execute-api.us-east-1.amazonaws.com/prod/ask
-
-Run locally:
-
-cd NBA_project/src/app
-streamlit run app.py
-
-Open browser:
-http://localhost:8501
-
-Example Question:
-who won the nba champion in 2014
-
-GPT Example Response:
-The San Antonio Spurs won the NBA Championship in 2014…
-
-------------------------------------------------------------
-## 🧪 Testing Checklist
-------------------------------------------------------------
-
-✔ Lambda Test  
-Use {"question": "Who is LeBron James?"}
-
-✔ API Gateway Test  
-POST /ask ↓  
-{"question": "Tell me about Kobe Bryant"}
-
-✔ End-to-End  
-Run Streamlit → Chat end-to-end
-
-------------------------------------------------------------
-## 🔐 Required Secrets
-------------------------------------------------------------
-
-Lambda:
-OPENAI_API_KEY=<your-key>
-
-Local .env:
-API_URL=<your-gateway-url>
-
-------------------------------------------------------------
-## 📌 AWS Services Used (NBA Project Only)
-------------------------------------------------------------
-
-- AWS Lambda  
-- API Gateway  
-- CloudShell  
-- Amazon S3  
-- OpenAI (GPT)  
-- Streamlit  
-
-------------------------------------------------------------
-## 🚀 Future Improvements
-------------------------------------------------------------
-
-
-- Add Cognito authentication
-- Deploy Streamlit on EC2 or Streamlit Cloud
+By [Vishal Fulsundar](https://github.com/vishalgwu) · [Portfolio](https://vishalgwu.github.io/vishal-portfolio/) · [LinkedIn](https://www.linkedin.com/in/vishalfulsundar/)
